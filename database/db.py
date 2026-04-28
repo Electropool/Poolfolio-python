@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS guild_config (
     guild_id TEXT PRIMARY KEY,
     portfolio_channel_id TEXT,
     instruction_message_id TEXT,
+    admin_roles TEXT,
     created_at INTEGER DEFAULT (strftime('%s','now')),
     updated_at INTEGER DEFAULT (strftime('%s','now'))
 );
@@ -83,6 +84,22 @@ async def set_instruction_message_id(guild_id: str, message_id: str):
             (message_id, guild_id),
         )
         await db.commit()
+
+
+async def set_admin_roles(guild_id: str, role_ids: list):
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute(
+            "UPDATE guild_config SET admin_roles = ?, updated_at = strftime('%s','now') WHERE guild_id = ?",
+            (json.dumps(role_ids), guild_id),
+        )
+        await db.commit()
+
+
+async def get_admin_roles(guild_id: str):
+    config = await get_guild_config(guild_id)
+    if config and config.get("admin_roles"):
+        return json.loads(config["admin_roles"])
+    return []
 
 
 # Fields

@@ -24,6 +24,9 @@ class MessageEvents(commands.Cog):
         if str(message.channel.id) != config["portfolio_channel_id"]:
             return
 
+        # Inside portfolio channel:
+        # Any message NOT from: bot, slash command interaction, whitelisted roles -> MUST be deleted instantly
+
         # Check whitelist roles
         whitelist_roles = await db.get_whitelist_roles(guild_id)
         member = message.author
@@ -35,14 +38,13 @@ class MessageEvents(commands.Cog):
 
         try:
             await message.delete()
-            logger.info(f"Deleted message from {message.author} in portfolio channel (guild: {guild_id})")
+            logger.info(f"Deleted unauthorized message from {message.author} in portfolio channel (guild: {guild_id})")
 
             try:
                 dm_channel = await message.author.create_dm()
                 await dm_channel.send(
                     f"❌ **Message Deleted**\n"
-                    f"Your message in <#{config['portfolio_channel_id']}> was removed because that channel only allows portfolio submissions.\n\n"
-                    f"Use `/portfolio` to create your portfolio!"
+                    f"Your message in <#{config['portfolio_channel_id']}> was removed because that channel only allows portfolio submissions via `/portfolio` or from whitelisted roles."
                 )
             except (discord.Forbidden, discord.HTTPException):
                 pass
