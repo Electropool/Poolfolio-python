@@ -1,0 +1,17 @@
+[Unit]
+Description=Poolfolio Discord Bot (Python)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/Poolfolio/Poolfolio-python
+ExecStart=/home/ubuntu/Poolfolio/Poolfolio-python/venv/bin/python bot.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=poolfolio-python
+
+[Install]
+WantedBy=multi-user.target
